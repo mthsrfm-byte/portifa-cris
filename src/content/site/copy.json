@@ -1,0 +1,16 @@
+[
+  { "id": "recepcao", "valor": "Mesa pra dois?", "apoio": "Portfólio de Cris Bianchi" },
+  { "id": "apresentacao", "valor": "Prazer, eu sou a Cris. Vou te acompanhar hoje.", "apoio": "Passei anos do lado de dentro da cozinha. Hoje eu crio do lado de fora: comunicação, conteúdo e marca, com o mesmo cuidado de quem monta um prato." },
+  { "id": "convite", "valor": "Pode puxar uma cadeira. Fique à vontade." },
+  { "id": "descoberta", "valor": "O que temos pra hoje?" },
+  { "id": "destaques", "valor": "Sugestões da casa." },
+  { "id": "abertura_case", "valor": "Sirva-se." },
+  { "id": "processo", "valor": "O que acontece na cozinha." },
+  { "id": "experimentos", "valor": "Fora do cardápio." },
+  { "id": "sobre", "valor": "Um pouco da nossa história." },
+  { "id": "contato", "valor": "Vamos marcar uma mesa?", "apoio": "Tô buscando estágio em marketing e conteúdo. Me chama pra conversar." },
+  { "id": "encerramento", "valor": "Volte sempre." },
+  { "id": "nav_projetos", "valor": "Cardápio", "apoio": "projetos" },
+  { "id": "nav_sobre", "valor": "Quem cozinha", "apoio": "sobre" },
+  { "id": "nav_contato", "valor": "Reservas", "apoio": "contato" }
+]

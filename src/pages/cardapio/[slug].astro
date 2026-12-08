@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import { cases, copy } from '../../lib/conteudo';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  return (await cases()).map((c) => ({ params: { slug: c.id }, props: { c } }));
+}
+const { c } = Astro.props;
+const { Content } = await render(c);
+const t = await copy();
+const d = c.data;
+---
+<Base titulo={`${d.titulo} · Cris Bianchi`} descricao={d.resumo}>
+  <article>
+    <p><a href="/#cardapio">← Voltar ao cardápio</a></p>
+    {d.provisorio && <p><strong>Conteúdo provisório.</strong></p>}
+    <p>{t.abertura_case.valor}</p>
+    <h1>{d.titulo}</h1>
+    <p>{d.resumo}</p>
+    <dl>
+      <dt>Categoria</dt><dd>{d.categoria}</dd>
+      {d.ano && (<><dt>Ano</dt><dd>{d.ano}</dd></>)}
+      {d.contexto && (<><dt>Contexto</dt><dd>{d.contexto}</dd></>)}
+      {d.papel && (<><dt>Papel da Cris</dt><dd>{d.papel}</dd></>)}
+      {d.desafio && (<><dt>Desafio</dt><dd>{d.desafio}</dd></>)}
+      {d.entregaveis.length > 0 && (<><dt>Entregáveis</dt><dd>{d.entregaveis.join(', ')}</dd></>)}
+      {d.resultados && (<><dt>Resultados</dt><dd>{d.resultados}</dd></>)}
+    </dl>
+    <h2>{t.processo.valor}</h2>
+    <Content />
+    {d.galeria.map((g) => <figure><img src={g.src} alt={g.legenda ?? ''} loading="lazy" />{g.legenda && <figcaption>{g.legenda}</figcaption>}</figure>)}
+  </article>
+</Base>
