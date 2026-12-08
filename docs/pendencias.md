@@ -9,9 +9,11 @@
 - [ ] Acervo pessoal autorizado (receitas, fotos de família) para o livro de receitas.
 
 ## Direção de arte (próxima etapa)
-- [ ] Curadoria das gerações: https://claude.ai/artifact/XrqPrVBZyLY67uSiqrc46M
+- [x] Curadoria das gerações (53 aprovadas): https://claude.ai/artifact/XrqPrVBZyLY67uSiqrc46M
+- [x] V1 visual com ativos provisórios (ver `docs/ativos.md`)
 - [ ] Fontes, paleta final, estilo dos personagens, forma da mesa.
 - [ ] Lugar e tratamento do Negroni.
+- [ ] Retrato ilustrado da Cris (anfitriã na cabeceira e polaroid)
 - [ ] Ilustrações e recortes finais como ativos separados (SVG/PNG transparente).
 
 ## Técnico

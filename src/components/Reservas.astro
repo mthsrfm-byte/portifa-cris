@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { t: Record<string, { valor: string; apoio?: string }>; p: CollectionEntry<'perfil'> }
+const { t, p } = Astro.props;
+const A = '/assets/ilustracoes/';
+const d = p.data;
+---
+<section class="reservas" id="reservas" aria-labelledby="reservas-titulo">
+  <h2 id="reservas-titulo" class="display reservas-titulo">{t.contato.valor}</h2>
+  <p class="reservas-apoio">{t.contato.apoio}</p>
+  <ul class="tickets">
+    <li>
+      <a class="ticket" href={`mailto:${d.email}`}>
+        <span class="ticket-rotulo dati">reserva por e-mail</span>
+        <span class="ticket-valor">{d.email}</span>
+      </a>
+    </li>
+    <li>
+      <a class="ticket azul" href={d.linkedin} rel="me noopener" target="_blank">
+        <span class="ticket-rotulo dati">ou pelo linkedin</span>
+        <span class="ticket-valor">/in/cristianebianchi <span aria-hidden="true">↗</span></span>
+      </a>
+    </li>
+  </ul>
+  <img class="reservas-negroni" src={A + 'negroni-pessoa.webp'} alt="" aria-hidden="true" loading="lazy" />
+  <img class="reservas-tacas" src={A + 'adesivo-tacas.webp'} alt="" aria-hidden="true" loading="lazy" />
+  <footer class="rodape">
+    <p class="mao volte">{t.encerramento.valor}</p>
+    <p class="rodape-info">{d.nome} · {d.cidade} · {new Date().getFullYear()}<br /><span>Versão 1 em construção. Projetos marcados como “exemplo” são espaços reservados.</span></p>
+  </footer>
+</section>
