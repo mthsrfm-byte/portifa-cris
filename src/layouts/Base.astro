@@ -1,0 +1,26 @@
+---
+// Layout estrutural, sem design. Só HTML semântico.
+interface Props { titulo?: string; descricao?: string }
+const { titulo = 'Cris Bianchi', descricao = 'Portfólio de Cris Bianchi' } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+  </head>
+  <body>
+    <a href="#conteudo">Pular para o conteúdo</a>
+    <header>
+      <nav aria-label="Principal">
+        <a href="/">Cris Bianchi</a>
+        <a href="/#cardapio">Cardápio (projetos)</a>
+        <a href="/#sobre">Quem cozinha (sobre)</a>
+        <a href="/#contato">Reservas (contato)</a>
+      </nav>
+    </header>
+    <main id="conteudo"><slot /></main>
+  </body>
+</html>
