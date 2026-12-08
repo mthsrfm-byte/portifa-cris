@@ -7,6 +7,8 @@
   LAYOUT: otimizado para 1366px; a mesa escala com a largura e vira lista no celular.
 */
 :root {
+  --l1: min(25vw, 380px);
+  --l2: min(19.6vw, 298px);
   --papel: #f6f2e7;
   --papel-2: #efe8d6;
   --tinta: #282722;
@@ -52,8 +54,8 @@ a { color: inherit; }
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   padding: 12px var(--borda);
-  background: color-mix(in srgb, var(--papel) 88%, transparent);
-  backdrop-filter: blur(6px);
+  background: var(--papel);
+  box-shadow: 0 1px 0 rgb(40 39 34 / .08);
 }
 .marca { font: 700 34px/1 var(--f-mao); color: var(--tomate); text-decoration: none; transform: rotate(-3deg); }
 .topo nav { display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: center; }
@@ -66,7 +68,7 @@ a { color: inherit; }
 
 /* ---------- hero ---------- */
 .hero {
-  position: relative; min-height: min(calc(100svh - 64px), 54vw); padding: 0 var(--borda) 0;
+  position: relative; max-width: 1520px; margin: 0 auto; padding: 0 var(--borda) 0;
   display: grid; grid-template-columns: 1fr; overflow: clip;
 }
 .hero-titulo {
@@ -74,11 +76,11 @@ a { color: inherit; }
   line-height: .78; letter-spacing: -.012em; position: relative; z-index: 2;
 }
 .hero-titulo span { display: block; }
-.hero-titulo .l1 { font-size: 25vw; margin-left: -.02em; }
-.hero-titulo .l2 { font-size: 19.6vw; white-space: nowrap; margin-top: .04em; }
+.hero-titulo .l1 { font-size: var(--l1); margin-left: -.02em; }
+.hero-titulo .l2 { font-size: var(--l2); white-space: nowrap; margin-top: .04em; }
 .hero-intro {
   position: absolute; z-index: 3; top: clamp(28px, 4.4vw, 64px);
-  left: calc(var(--borda) + 25vw * 2.205 + 2.6vw); right: var(--borda);
+  left: calc(var(--borda) + var(--l1) * 2.205 + 2.6vw); right: var(--borda);
   max-width: 420px;
 }
 .hero-oi { font-size: clamp(36px, 3.6vw, 50px); line-height: 1; color: var(--tomate); margin: 0 0 10px; transform: rotate(-2deg); }
@@ -92,21 +94,20 @@ a { color: inherit; }
 .hero-convite svg { width: 34px; height: 52px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; animation: balanca 2.4s ease-in-out infinite; }
 @keyframes balanca { 50% { transform: translateY(6px); } }
 .hero-colagem { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
-.cl { position: absolute; translate: 0 var(--py, 0); filter: drop-shadow(0 6px 8px rgb(40 39 34 / .18)); }
-.cl.tomate { width: 9vw; left: calc(var(--borda) + 25vw * 1.62); top: 1.2vw; rotate: 14deg; }
-.cl.fita { width: 6vw; left: calc(var(--borda) + 25vw * 1.74); top: .4vw; rotate: -22deg; opacity: .92; }
-.cl.tacas { width: 8vw; left: calc(var(--borda) + 19.6vw * 1.34); top: 54%; rotate: -12deg; }
+.cl { position: absolute; translate: 0 var(--py, 0); will-change: translate; }
+.cl.tomate { width: 9vw; left: calc(var(--borda) + var(--l1) * 1.62); top: 1.2vw; rotate: 14deg; }
+.cl.fita { width: 6vw; left: calc(var(--borda) + var(--l1) * 1.74); top: .4vw; rotate: -22deg; opacity: .92; }
+.cl.tacas { width: 8vw; left: calc(var(--borda) + var(--l2) * 1.34); top: 54%; rotate: -12deg; }
 .cl.limao { width: 7vw; left: calc(var(--borda) - 2.6vw); top: 70%; rotate: -18deg; }
 .cl.manjericao { width: 5.2vw; right: calc(var(--borda) + 1vw); top: 2%; rotate: 24deg; }
-.cl.dupla { width: 19.5vw; right: calc(var(--borda) - 1vw); bottom: 0; filter: none; z-index: 5; }
+.cl.dupla { width: min(17vw, 260px); right: calc(var(--borda) - 2vw); bottom: 0; filter: none; z-index: 5; }
 
 /* ---------- mesa ---------- */
 .mesa-secao { position: relative; }
-.mesa { position: relative; width: 100%; }
-.toalha { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mesa { position: relative; width: 100%; max-width: 1440px; margin: 0 auto; contain: layout paint; }
+.toalha { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(4, 1fr); }
+.toalha img { width: 100%; height: 100%; }
 .mesa .item { position: absolute; translate: -50% -50%; rotate: var(--r, 0deg); height: auto; pointer-events: none; }
-.mesa .pessoa { filter: drop-shadow(0 4px 4px rgb(40 39 34 / .12)); }
-.mesa .comida { filter: drop-shadow(0 3px 3px rgb(40 39 34 / .2)); }
 .rotulo-anfitria { position: absolute; margin: 0; font-size: 28px; color: var(--tomate); rotate: -6deg; }
 .mesa-titulo {
   position: absolute; margin: 0; z-index: 3; width: min(46vw, 640px);
