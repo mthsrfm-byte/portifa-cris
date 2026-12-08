@@ -1,5 +1,5 @@
 ---
-import { W, H, LARGURA, PONTAS, lugar, pct, caminho, trechosD } from '../lib/mesa';
+import { W, H, LARGURA, PONTAS, lugar, pct } from '../lib/mesa';
 import { ilustracaoDoCase } from '../lib/conteudo';
 import type { CollectionEntry } from 'astro:content';
 
@@ -57,41 +57,9 @@ const estilo = (x: number, y: number, w: number, rot = 0) =>
 ---
 <section class="mesa-secao" id="cardapio" aria-labelledby="cardapio-titulo">
   <div class="mesa" style={`aspect-ratio:${W}/${H}`}>
-    <svg class="toalha" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
-      <defs>
-        <filter id="giz" filterUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-          <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" result="ondas" />
-          <feDisplacementMap in="SourceGraphic" in2="ondas" scale="9" result="torto" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="2" result="grao" />
-          <feColorMatrix in="grao" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.55" result="furos" />
-          <feComposite in="torto" in2="furos" operator="in" />
-        </filter>
-        <pattern id="xadrez-vermelho" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
-          <rect width="44" height="44" fill="#fbf6ea" />
-          <rect width="22" height="44" fill="#da3024" opacity=".55" />
-          <rect width="44" height="22" fill="#da3024" opacity=".55" />
-        </pattern>
-        <pattern id="xadrez-azul" width="72" height="72" patternUnits="userSpaceOnUse" patternTransform="rotate(6)">
-          <rect width="72" height="72" fill="#fbf6ea" />
-          <rect width="36" height="36" fill="#2346b4" />
-          <rect x="36" y="36" width="36" height="36" fill="#2346b4" />
-        </pattern>
-        <pattern id="gema" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
-          <rect width="16" height="16" fill="#f4cb35" />
-          <path d="M0 4h16M0 11h16" stroke="#e9b820" stroke-width="2.4" />
-        </pattern>
-        <pattern id="tomate" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)">
-          <rect width="16" height="16" fill="#da3024" />
-          <path d="M0 5h16M0 12h16" stroke="#c0271c" stroke-width="2.4" />
-        </pattern>
-      </defs>
-      <g filter="url(#giz)">
-        <path d={caminho()} fill="none" stroke="#282722" stroke-width={LARGURA + 7} stroke-linecap="round" />
-        {trechosD().map((t) => (
-          <path d={t.d} fill="none" stroke={`url(#${t.toalha})`} stroke-width={LARGURA} stroke-linecap="round" />
-        ))}
-      </g>
-    </svg>
+    <div class="toalha" aria-hidden="true">
+      {[1, 2, 3, 4].map((n) => <img src={`/assets/ilustracoes/toalha-${n}.webp`} alt="" loading={n === 1 ? 'eager' : 'lazy'} decoding="async" width="1366" height="890" />)}
+    </div>
 
     <h2 id="cardapio-titulo" class="mesa-titulo" style={`left:${pct(700, W)};top:${pct(90, H)}`}>
       {t.descoberta.valor}
@@ -103,15 +71,15 @@ const estilo = (x: number, y: number, w: number, rot = 0) =>
       <p class="mao rotulo-anfitria" style={`left:${pct(cabeceira.x - 260, W)};top:${pct(cabeceira.y - 190, H)}`}>a anfitriã ↘</p>
       {pessoas.map(([s, lado, img, w]) => {
         const p = lugar(s, lado, LARGURA / 2 + w * 0.32);
-        return <img class="item pessoa" src={`${A}${img}.webp`} alt="" loading="lazy" style={estilo(p.x, p.y, w, p.rot)} />;
+        return <img class="item pessoa" src={`${A}${img}.webp`} alt="" loading="lazy" decoding="async" style={estilo(p.x, p.y, w, p.rot)} />;
       })}
       {maos.map(([s, lado, img, w, dir]) => {
         const p = lugar(s, lado, LARGURA / 2 + w * 0.12, dir);
-        return <img class="item mao-img" src={`${A}${img}.webp`} alt="" loading="lazy" style={estilo(p.x, p.y, w, p.rot)} />;
+        return <img class="item mao-img" src={`${A}${img}.webp`} alt="" loading="lazy" decoding="async" style={estilo(p.x, p.y, w, p.rot)} />;
       })}
       {comida.map(([s, off, img, w, rot]) => {
         const p = lugar(s, 1, off);
-        return <img class="item comida" src={`${A}${img}.webp`} alt="" loading="lazy" style={estilo(p.x, p.y, w, rot)} />;
+        return <img class="item comida" src={`${A}${img}.webp`} alt="" loading="lazy" decoding="async" style={estilo(p.x, p.y, w, rot)} />;
       })}
     </div>
 
