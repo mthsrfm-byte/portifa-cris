@@ -1,0 +1,34 @@
+---
+interface Props { t: Record<string, { valor: string; apoio?: string }>; nome: string; titulo: string }
+const { t, nome, titulo } = Astro.props;
+const A = '/assets/ilustracoes/';
+---
+<section class="hero" id="recepcao" aria-labelledby="hero-titulo">
+  <h1 id="hero-titulo" class="hero-titulo">
+    <span class="l1">mesa</span>
+    <span class="l2">pra dois?</span>
+  </h1>
+
+  <div class="hero-intro">
+    <p class="mao hero-oi">Prazer, eu sou a Cris.</p>
+    <p class="hero-sub">{t.apresentacao.valor.replace('Prazer, eu sou a Cris. ', '')}</p>
+    <p class="hero-apoio">{t.apresentacao.apoio}</p>
+  </div>
+
+  <div class="hero-pe">
+    <p class="hero-quem"><strong>{nome}</strong><br />{titulo}</p>
+    <a class="hero-convite" href="#cardapio">
+      <span class="mao">{t.convite.valor}</span>
+      <svg viewBox="0 0 60 90" aria-hidden="true"><path d="M30 4c-6 22 8 44-2 76M12 62c8 8 14 14 16 20 4-8 10-14 20-20" /></svg>
+    </a>
+  </div>
+
+  <div class="hero-colagem" aria-hidden="true">
+    <img class="cl tomate" data-vel="0.18" src={A + 'adesivo-tomate.webp'} alt="" width="408" height="409" />
+    <img class="cl tacas" data-vel="0.08" src={A + 'adesivo-tacas.webp'} alt="" width="472" height="430" />
+    <img class="cl limao" data-vel="0.22" src={A + 'adesivo-limao.webp'} alt="" width="391" height="372" />
+    <img class="cl manjericao" data-vel="0.12" src={A + 'adesivo-manjericao.webp'} alt="" width="412" height="421" />
+    <img class="cl dupla" src={A + 'conv-dupla.webp'} alt="" width="672" height="487" />
+    <img class="cl fita" src="/assets/papelaria/fita-amarela.webp" alt="" width="459" height="262" />
+  </div>
+</section>

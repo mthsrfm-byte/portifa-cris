@@ -1,9 +1,10 @@
 ---
-titulo: "Case de exemplo 01"
-resumo: "Conteúdo provisório. Substituir por um projeto real da Cris."
+titulo: Identidade de marca
+resumo: Espaço reservado para um projeto de identidade visual, com logo, rótulo e aplicações.
 categoria: identidade
 objeto: garrafa com rótulo
-entregaveis: []
+ilustracao: obj-garrafa
+entregaveis: [logo, rótulo, aplicações]
 destaque: true
 ordem: 1
 provisorio: true

@@ -19,6 +19,8 @@ const cases = defineCollection({
     resultados: z.string().optional(),
     // objeto da mesa que representa o case (garrafa, livro, câmera...)
     objeto: z.string(),
+    // ilustração do objeto em /assets/ilustracoes (sem extensão usa a padrão da categoria)
+    ilustracao: z.string().optional(),
     capa: z.string().optional(), // caminho em /assets/cases/...
     galeria: z.array(z.object({ src: z.string(), legenda: z.string().optional() })).default([]),
     destaque: z.boolean().default(false), // "Sugestões da casa"
@@ -59,4 +61,15 @@ const site = defineCollection({
   }),
 });
 
-export const collections = { cases, perfil, site };
+/** Passos do processo ("O que acontece na cozinha"). */
+const processo = defineCollection({
+  loader: file('./src/content/site/processo.json'),
+  schema: z.object({
+    ordem: z.number(),
+    cozinha: z.string(), // o termo da cozinha
+    titulo: z.string(), // o equivalente em comunicação
+    texto: z.string(),
+  }),
+});
+
+export const collections = { cases, perfil, site, processo };

@@ -1,9 +1,10 @@
 ---
-titulo: "Case de exemplo 03"
-resumo: "Conteúdo provisório. Substituir por um projeto real da Cris."
+titulo: Conteúdo para redes
+resumo: Espaço reservado para uma série de posts, roteiros ou vídeos curtos.
 categoria: conteudo
-objeto: celular apoiado num copo
-entregaveis: []
+objeto: celular na mesa
+ilustracao: obj-celular
+entregaveis: [calendário editorial, posts, roteiros]
 destaque: false
 ordem: 3
 provisorio: true

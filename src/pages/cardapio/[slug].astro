@@ -1,34 +1,80 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { cases, copy } from '../../lib/conteudo';
+import { cases, copy, ilustracaoDoCase } from '../../lib/conteudo';
 import { render } from 'astro:content';
 
 export async function getStaticPaths() {
-  return (await cases()).map((c) => ({ params: { slug: c.id }, props: { c } }));
+  const lista = await cases();
+  return lista.map((c, i) => ({
+    params: { slug: c.id },
+    props: { c, i, prox: lista[(i + 1) % lista.length] },
+  }));
 }
-const { c } = Astro.props;
+const { c, i, prox } = Astro.props;
 const { Content } = await render(c);
 const t = await copy();
 const d = c.data;
+const A = '/assets/ilustracoes/';
+const P = '/assets/papelaria/';
+const ficha = [
+  ['categoria', d.categoria],
+  ['ano', d.ano],
+  ['contexto', d.contexto],
+  ['papel da Cris', d.papel],
+].filter(([, v]) => v) as [string, string | number][];
 ---
 <Base titulo={`${d.titulo} · Cris Bianchi`} descricao={d.resumo}>
-  <article>
-    <p><a href="/#cardapio">← Voltar ao cardápio</a></p>
-    {d.provisorio && <p><strong>Conteúdo provisório.</strong></p>}
-    <p>{t.abertura_case.valor}</p>
-    <h1>{d.titulo}</h1>
-    <p>{d.resumo}</p>
-    <dl>
-      <dt>Categoria</dt><dd>{d.categoria}</dd>
-      {d.ano && (<><dt>Ano</dt><dd>{d.ano}</dd></>)}
-      {d.contexto && (<><dt>Contexto</dt><dd>{d.contexto}</dd></>)}
-      {d.papel && (<><dt>Papel da Cris</dt><dd>{d.papel}</dd></>)}
-      {d.desafio && (<><dt>Desafio</dt><dd>{d.desafio}</dd></>)}
-      {d.entregaveis.length > 0 && (<><dt>Entregáveis</dt><dd>{d.entregaveis.join(', ')}</dd></>)}
-      {d.resultados && (<><dt>Resultados</dt><dd>{d.resultados}</dd></>)}
-    </dl>
-    <h2>{t.processo.valor}</h2>
-    <Content />
-    {d.galeria.map((g) => <figure><img src={g.src} alt={g.legenda ?? ''} loading="lazy" />{g.legenda && <figcaption>{g.legenda}</figcaption>}</figure>)}
+  <article class="case">
+    <a class="case-voltar" href={`/#case-${c.id}`}><span aria-hidden="true">←</span> voltar pra mesa</a>
+    {d.provisorio && (
+      <p class="case-aviso"><strong>Prato de exemplo.</strong> Este case é um espaço reservado e ainda não descreve um projeto real.</p>
+    )}
+
+    <header class="case-cab">
+      <div class="case-prato" aria-hidden="true">
+        <img src={ilustracaoDoCase(d)} alt="" />
+      </div>
+      <div class="case-titulos">
+        <p class="mao case-num">{t.abertura_case.valor} · prato {String(i + 1).padStart(2, '0')}</p>
+        <h1 class="display case-titulo">{d.titulo}</h1>
+        <p class="case-resumo">{d.resumo}</p>
+        <dl class="case-ficha">
+          {ficha.map(([k, v]) => <div><dt class="dati">{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </div>
+    </header>
+
+    <div class="case-corpo">
+      <aside class="case-ingredientes">
+        <img class="case-clipe" src={P + 'prendedor.webp'} alt="" aria-hidden="true" />
+        <h2 class="dati">ingredientes</h2>
+        {d.entregaveis.length > 0 ? (
+          <ul>{d.entregaveis.map((e) => <li class="dati">{e}</li>)}</ul>
+        ) : <p class="dati">a definir</p>}
+        {d.desafio && (<><h2 class="dati">o desafio</h2><p>{d.desafio}</p></>)}
+        {d.resultados && (<><h2 class="dati">como ficou</h2><p>{d.resultados}</p></>)}
+      </aside>
+      <div class="case-preparo">
+        <h2 class="display">{t.processo.valor}</h2>
+        <div class="case-texto"><Content /></div>
+        <div class="case-galeria">
+          {d.galeria.length > 0
+            ? d.galeria.map((g) => <figure><img src={g.src} alt={g.legenda ?? ''} loading="lazy" />{g.legenda && <figcaption>{g.legenda}</figcaption>}</figure>)
+            : [0, 1, 2].map((k) => (
+                <figure class="case-vazio" style={`--r:${[-3, 2, -1.5][k]}deg`}>
+                  <span class="mao">imagem do projeto</span>
+                </figure>
+              ))}
+        </div>
+      </div>
+    </div>
+
+    <nav class="case-prox" aria-label="Próximo case">
+      <a href={`/cardapio/${prox.id}`}>
+        <span class="mao">próximo prato</span>
+        <span class="display">{prox.data.titulo} <span aria-hidden="true">→</span></span>
+      </a>
+      <img src={A + 'mao-prato.webp'} alt="" aria-hidden="true" />
+    </nav>
   </article>
 </Base>

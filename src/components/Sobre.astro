@@ -1,0 +1,57 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+interface Props { t: Record<string, { valor: string; apoio?: string }>; p: CollectionEntry<'perfil'> }
+const { t, p } = Astro.props;
+const { Content } = await render(p);
+const P = '/assets/papelaria/';
+const A = '/assets/ilustracoes/';
+const d = p.data;
+const rot = [-2.5, 1.8, -1.2, 2.4, -1.8, 1.2];
+---
+<section class="sobre" id="quem-cozinha" aria-labelledby="sobre-titulo">
+  <div class="sobre-texto">
+    <p class="mao sobre-chapeu">Quem cozinha</p>
+    <h2 id="sobre-titulo" class="display">{t.sobre.valor}</h2>
+    <div class="bio"><Content /></div>
+    <p class="sobre-de-para"><span class="mao">da cozinha</span> <span aria-hidden="true">→</span> <span class="mao">pra comunicação</span></p>
+    <dl class="sobre-extra">
+      <div><dt>Ferramentas</dt><dd>{d.ferramentas.join(' · ')}</dd></div>
+      <div><dt>Idiomas</dt><dd>{d.idiomas.join(' · ')}</dd></div>
+      <div><dt>Base</dt><dd>{d.cidade}</dd></div>
+    </dl>
+  </div>
+
+  <div class="arquivo">
+    <div class="arquivo-topo">
+      <h3 class="arquivo-titulo mao">por onde passei</h3>
+      <figure class="polaroid revela">
+        <img class="polaroid-moldura" src={P + 'polaroid.webp'} alt="" aria-hidden="true" />
+        <div class="polaroid-vazio"><img src={A + 'conv-conversa.webp'} alt="" aria-hidden="true" /></div>
+        <figcaption class="mao">foto da Cris (em breve)</figcaption>
+        <img class="polaroid-clipe" src={P + 'clipe.webp'} alt="" aria-hidden="true" />
+      </figure>
+
+    </div>
+    <ol class="fichas">
+      {d.experiencias.map((e, i) => (
+        <li class="ficha revela" style={`--r:${rot[i % rot.length]}deg`}>
+          <span class="ficha-periodo dati">{e.periodo}</span>
+          <span class="ficha-cargo">{e.cargo}</span>
+          <span class="ficha-lugar dati">{e.lugar}</span>
+          {e.descricao && <span class="ficha-desc">{e.descricao}</span>}
+        </li>
+      ))}
+    </ol>
+
+    <div class="envelope revela">
+      <img class="envelope-img" src={P + 'envelope.webp'} alt="" aria-hidden="true" />
+      <div class="envelope-cartao">
+        <h3 class="dati">formação</h3>
+        <ul>
+          {d.formacao.map((f) => <li><strong>{f.curso}</strong> <span>{f.nivel} · {f.instituicao} · {f.periodo}</span></li>)}
+          {d.cursos.map((c) => <li><strong>{c.curso}</strong> <span>{c.instituicao} · {c.ano}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,52 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import { copy, cases, perfil } from '../lib/conteudo';
-import { render } from 'astro:content';
+import Hero from '../components/Hero.astro';
+import Mesa from '../components/Mesa.astro';
+import Cozinha from '../components/Cozinha.astro';
+import Sobre from '../components/Sobre.astro';
+import Reservas from '../components/Reservas.astro';
+import { copy, cases, perfil, processo } from '../lib/conteudo';
 
 const t = await copy();
 const lista = await cases();
-const destaques = lista.filter((c) => c.data.destaque);
 const p = await perfil();
-const { Content: Bio } = await render(p);
+const passos = await processo();
 ---
-<Base titulo={`${p.data.nome} · ${t.recepcao.valor}`}>
-  <section id="recepcao">
-    <h1>{t.recepcao.valor}</h1>
-    <p>{p.data.nome} · {p.data.titulo}</p>
-    <p>{t.apresentacao.valor}</p>
-    <p>{t.apresentacao.apoio}</p>
-    <p>{t.convite.valor}</p>
-  </section>
-
-  <section id="cardapio">
-    <h2>{t.descoberta.valor}</h2>
-    {destaques.length > 0 && <h3>{t.destaques.valor}</h3>}
-    <ul>
-      {lista.map((c) => (
-        <li>
-          <a href={`/cardapio/${c.id}`}>{c.data.titulo}</a>
-          <span> · {c.data.categoria} · objeto: {c.data.objeto}</span>
-          {c.data.provisorio && <em> (provisório)</em>}
-          <p>{c.data.resumo}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section id="sobre">
-    <h2>{t.sobre.valor}</h2>
-    <Bio />
-    <h3>Experiência</h3>
-    <ul>{p.data.experiencias.map((e) => <li>{e.cargo}, {e.lugar} · {e.periodo}</li>)}</ul>
-    <h3>Formação</h3>
-    <ul>{p.data.formacao.map((f) => <li>{f.curso} ({f.nivel}), {f.instituicao} · {f.periodo}</li>)}</ul>
-  </section>
-
-  <section id="contato">
-    <h2>{t.contato.valor}</h2>
-    <p>{t.contato.apoio}</p>
-    <p><a href={`mailto:${p.data.email}`}>{p.data.email}</a></p>
-    <p><a href={p.data.linkedin}>LinkedIn</a></p>
-    <p>{t.encerramento.valor}</p>
-  </section>
+<Base titulo={`${p.data.nome} · Mesa pra dois?`}>
+  <Hero t={t} nome={p.data.nome} titulo={p.data.titulo} />
+  <Mesa t={t} cases={lista} />
+  <Cozinha t={t} passos={passos} />
+  <Sobre t={t} p={p} />
+  <Reservas t={t} p={p} />
 </Base>
