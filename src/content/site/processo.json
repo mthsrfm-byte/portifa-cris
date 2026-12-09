@@ -1,7 +1,0 @@
-[
-  { "id": "ficha-tecnica", "ordem": 1, "cozinha": "Ficha técnica", "titulo": "Briefing e pesquisa", "texto": "Antes de cozinhar, a gente lê a ficha. Antes de criar, eu leio o briefing até entender pra quem é e por quê." },
-  { "id": "mise-en-place", "ordem": 2, "cozinha": "Mise en place", "titulo": "Planejamento", "texto": "Tudo separado, medido e no lugar: referências, prazos, ferramentas e quem faz o quê." },
-  { "id": "prova", "ordem": 3, "cozinha": "Provar antes de servir", "titulo": "Testes e ajustes", "texto": "Nada sai sem prova. Testo, ajusto o tempero e testo de novo." },
-  { "id": "empratamento", "ordem": 4, "cozinha": "Empratamento", "titulo": "Execução", "texto": "Apresentação também é sabor: hierarquia, cor e cuidado com cada detalhe." },
-  { "id": "servico", "ordem": 5, "cozinha": "Serviço", "titulo": "Entrega", "texto": "Na hora combinada, no padrão combinado, pra quem está esperando do outro lado da mesa." }
-]
