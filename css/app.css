@@ -233,7 +233,7 @@ h2.tit{font-size:calc(clamp(46px,8.4vw,140px)*var(--tit-esc)*var(--tit-fator))}
   .nav ul{display:none;position:absolute;right:0;top:52px;flex-direction:column;align-items:flex-end;gap:6px}
   .nav ul.aberto{display:flex}
   .fita{font-size:15px;padding:6px 12px 5px}
-  .heroi{padding-top:78px;min-height:max(100svh,calc(700px + 62vw));--hF:calc(min(23vw,22svh)*var(--tit-esc)*var(--tit-fator)*var(--h-esc))}
+  .heroi{padding-top:78px;min-height:max(100svh,calc(780px + 62vw));--hF:calc(min(23vw,22svh)*var(--tit-esc)*var(--tit-fator)*var(--h-esc))}
   .heroi h1{max-width:none}
   .heroi .nota{--fs:15px;width:8.4em;top:.26em}
   .heroi .txt{position:relative;left:auto;bottom:auto;max-width:none;margin-top:34px}
