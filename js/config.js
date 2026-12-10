@@ -1,12 +1,99 @@
-/* Ajustes fixos do site.
+/* Ajustes fixos do site. Gerado pelo botão "copiar ajustes" em 10/12/2026.
 
-   1. Abra o site, clique em "ajustes" e mexa até gostar.
-   2. Clique em "copiar ajustes".
-   3. Cole aqui, no lugar da linha "window.AJUSTES = {};" abaixo.
+   1. Abra o site, clique em "ajustes" e mexa até gostar. No computador, dá para arrastar as peças do topo.
+   2. Clique em "copiar ajustes". O navegador baixa um config.js novo e copia o mesmo texto.
+   3. No GitHub, suba o config.js baixado na pasta js/ (Add file, Upload files) ou cole o texto
+      no lugar de tudo o que está neste arquivo.
    4. Salve (commit). Em um minuto o site publicado já abre desse jeito para todo mundo.
 
-   Enquanto você não colar nada, o que muda no painel fica só no seu navegador. */
-window.AJUSTES = {};
+   "pecas" é o centro de cada peça do topo, em % da largura e da altura da primeira tela,
+   arrumadas numa tela de 1512 x 810. As outras telas partem daí. */
+window.AJUSTES = {
+  "fTit": "Young Serif",
+  "peso": 400,
+  "tit": 0.81,
+  "lh": 0.96,
+  "ls": -0.03,
+  "caixa": "MAIÚSCULAS",
+  "fTxt": "DM Sans",
+  "txt": 1.02,
+  "txtLh": 1.3,
+  "fMao": "Kristi",
+  "mao": 1.16,
+  "maoCor": "cobalto",
+  "rbEsp": 2.5,
+  "rbTremor": 2.1,
+  "rbOp": 1,
+  "grao": 0.27,
+  "rasgo": 44,
+  "respiro": 1.34,
+  "hTit": 0.96,
+  "colN": 3,
+  "colEsc": 1.3,
+  "colRot": 1.5,
+  "colPar": 1.95,
+  "comida": 0.85,
+  "gente": 0.8,
+  "tamGente": 0.8,
+  "tamPrato": 0.9,
+  "larg": 870,
+  "curva": 730,
+  "tremor": 17,
+  "xadrez": 28,
+  "estampa": "xadrez tomate",
+  "sombra": 2.5,
+  "seed": 6116,
+  "bilhetes": 6,
+  "inclina": 2,
+  "abreEsp": 2.5,
+  "bracos": 3,
+  "tamBraco": 1.4,
+  "lapis": 0.9,
+  "zoom": 0.6,
+  "zoomFoco": 0.34,
+  "zoomCel": 1.1,
+  "giro": 0.55,
+  "tilt": 14,
+  "viagem": 820,
+  "pausa": 0.055,
+  "chao1": "gema",
+  "chao2": "cobalto",
+  "chao3": "gema",
+  "chao4": "cobalto",
+  "rabChao": 0.4,
+  "mov": 1.75,
+  "lenis": 0.06,
+  "skew": 2.5,
+  "entrada": 1.6,
+  "giroPrato": 1.1,
+  "fundo": 0,
+  "cartLarg": 0.88,
+  "cartTit": 1.4,
+  "cartRot": 3,
+  "tTit": 1.3,
+  "tLin": 1.08,
+  "tDens": 1.2,
+  "pTit": 1.3,
+  "pNum": 1.4,
+  "pLarg": 0.7,
+  "pBraco": 0.82,
+  "cTit": 0.95,
+  "cCol": 1.6,
+  "pecas": {
+    "1": [84.5, 29.7],
+    "2": [65.3, 47.7],
+    "3": [49.8, 22],
+    "4": [89.4, 67.2],
+    "5": [78.2, 81.4],
+    "6": [45.3, 68.3],
+    "7": [65.8, 7.3],
+    "8": [95.8, 48.5],
+    "9": [51.3, 88],
+    "10": [72.9, 38.4],
+    "11": [35.9, 89],
+    "12": [95.3, 83]
+  }
+};
 
 /* Quando o site estiver pronto para mandar a recrutadores, troque true por false
    para esconder o botão "ajustes". Você continua abrindo o painel pelo endereço

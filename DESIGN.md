@@ -4,7 +4,7 @@ Portfólio da Cris Bianchi. Site estático de uma página, sem build. Leia antes
 
 ## Território
 
-Design gráfico de estúdio criativo: tipografia editorial refinada (serifa de revista, grande, em minúsculas) com ilustração rabiscada a giz e lápis por cima. A cozinha é a história dela e aparece como apoio, nunca como tema principal.
+Design gráfico de estúdio criativo: tipografia editorial refinada (serifa de revista, grande, em caixa alta) com ilustração rabiscada a giz e lápis por cima. A cozinha é a história dela e aparece como apoio, nunca como tema principal.
 
 O que o site não é: material de professora, convite infantil, cardápio de restaurante. Se uma mudança deixar a página fofa, arredondada ou escolar, está errada.
 
@@ -33,9 +33,9 @@ Cores chapadas. Nada de gradiente, brilho ou sombra difusa. Sombra é sempre dur
 
 Três papéis, cada um com dez opções no painel (`fonts/`, `css/fontes.css`):
 
-- Título: Gloock (padrão). Serifa de alto contraste, minúsculas, entrelinha apertada.
-- Texto: Instrument Sans. Grotesca seca.
-- Letra de mão: Reenie Beanie. Só para subtítulos, anotações e legendas curtas, sempre levemente torta.
+- Título: Young Serif em MAIÚSCULAS (padrão em `js/config.js`). Serifa de revista, entrelinha apertada.
+- Texto: DM Sans. Grotesca seca.
+- Letra de mão: Kristi. Só para subtítulos, anotações e legendas curtas, sempre levemente torta.
 - Ficha: Courier Prime, só em rótulos de formulário (ano, cliente, código de cor).
 
 Cada fonte de título e de mão tem um fator de tamanho em `js/app.js` (`F_TIT`, `F_MAO`) para que a troca não quebre o layout.
@@ -47,6 +47,13 @@ Traço de lápis gerado por código (`svg.rb` com `data-t`: `sub` sublinha, `cir
 ## Colagem
 
 Peças inteiras e reconhecíveis: polaroid, ficha, bilhete rasgado, objetos de mesa de trabalho em giz (lápis, tesoura, amostras de cor, caderno). Não usar recortes de foto em preto e branco soltos; foto só dentro de moldura.
+
+### Posição das peças do topo
+
+- Cada `.pc` em `index.html` tem `data-d` (desktop) e `data-m` (celular) no formato `centro x %, centro y %, largura vw, giro`. O centro é em % da largura e da altura da primeira tela.
+- No computador dá para arrastar as peças. O lugar novo vai para `pecas` (em `window.AJUSTES`), fica no cookie e sai no "copiar ajustes", junto com o tamanho da tela onde foi arrumado.
+- O desktop é a referência. Quando chegar um `config.js` novo com `pecas`, use esse arranjo como fonte e otimize as outras telas a partir dele: confira 1024, 1280, 1440, 1920 e o celular (360, 390, 700) e ajuste `data-m` para repetir a mesma leitura (quem fica em cima, quem sobrepõe quem).
+- O encaixe automático (`posPilha` em `js/app.js`) segura o resto: nenhuma peça entra embaixo do menu, papel não passa do rasgo, no máximo 12% sai pela lateral e nada cobre a frase à mão, o texto ou outro papel com texto. Se não houver lugar livre perto, a peça pode encostar nas letras do nome.
 
 ## A mesa
 
@@ -67,6 +74,10 @@ Tamanhos fluidos com `clamp`. Quebra principal em 820 px. Conferir sempre em 360
 ## Painel de ajustes
 
 `js/painel.js`. Abas por seção, seis combinações prontas, seletor de fonte que mostra a própria fonte. Os valores padrão vêm de `PADRAO` em `js/app.js` e de `window.AJUSTES` em `js/config.js`. Controle novo: acrescente a chave em `PADRAO`, use-a no código e inclua a linha na aba certa de `ABAS`.
+
+- "copiar ajustes" monta o `js/config.js` inteiro (todas as chaves de todas as abas e `pecas`), copia o texto e baixa o arquivo.
+- O que a pessoa mexe fica num cookie `cris-v4` de um ano (e no localStorage, se o cookie falhar). Ele guarda só o que difere do `config.js`; quando o `config.js` muda, o resto acompanha.
+- Títulos que não cabem (cartão, processo, trajetória, seções) diminuem sozinhos só ali (`cabeTitulos`).
 
 ## Arquivos
 

@@ -23,10 +23,13 @@ Dali em diante, toda mudança salva na cópia publica sozinha.
 
 1. Abra o site e clique em **ajustes**. No celular o painel abre embaixo, para você ver o site enquanto mexe.
 2. Comece pela aba **pronto**: são seis combinações. Depois refine nas outras abas (letra, rabisco, mesa, câmera e assim por diante).
-3. Quando gostar, clique em **copiar ajustes**.
-4. No GitHub, abra o arquivo `js/config.js`, clique no lápis, apague a linha `window.AJUSTES = {};` e cole o que você copiou no lugar. Clique em **Commit changes**.
+3. No computador, dá para arrastar as peças do topo (polaroid, ficha, bilhete) com o mouse.
+4. Quando gostar, clique em **copiar ajustes**. O navegador baixa um arquivo `config.js` com tudo: os valores de todas as abas e o lugar de cada peça do topo. O mesmo texto vai para a área de transferência.
+5. No GitHub, abra a pasta `js/`, clique em **Add file**, **Upload files**, envie o `config.js` baixado e clique em **Commit changes**. (Ou abra `js/config.js`, clique no lápis, apague tudo e cole o texto copiado.)
 
-Enquanto você não fizer o passo 4, as mudanças ficam só no seu navegador. Para desfazer tudo, use **voltar tudo ao padrão**.
+Enquanto você não fizer o passo 5, as mudanças ficam só no seu navegador, guardadas por um ano. Para desfazer tudo, use **voltar tudo ao padrão**.
+
+As peças do topo são arrumadas no computador. Para o celular e as outras telas, peça ao Claude: "otimiza o topo para as outras telas a partir do config.js".
 
 Quando for mandar o link para recrutadores, troque `window.PAINEL = true;` por `window.PAINEL = false;` no mesmo arquivo. O botão some, e você continua abrindo o painel com `?ajustes` no fim do endereço.
 

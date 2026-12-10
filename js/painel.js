@@ -1,5 +1,5 @@
-/* Painel de ajustes. Tudo o que muda aqui fica salvo só no navegador de quem mexeu.
-   Para valer para todo mundo: "copiar ajustes" e colar em js/config.js. */
+/* Painel de ajustes. Tudo o que muda aqui fica salvo num cookie, só no navegador de quem mexeu.
+   Para valer para todo mundo: "copiar ajustes" baixa um js/config.js pronto (e copia o mesmo texto). */
 (() => {
 'use strict';
 const C = window.__cris; if (!C) return;
@@ -20,7 +20,7 @@ const ABAS = [
   ['rabisco', 'O traço de lápis que sublinha, circula e aponta.', [
     ['rbEsp', 'espessura do traço', 1, 7, .1], ['rbTremor', 'tremor da mão', 0, 6, .1], ['rbOp', 'força do traço', 0, 1, .05], ['lapis', 'círculo em volta do projeto', 0, 2.5, .1], ['rabChao', 'rabiscos no chão', 0, 1.6, .05],
     ['grao', 'grão de papel', 0, .5, .01], ['rasgo', 'rasgo entre as seções', 0, 44, 1], ['respiro', 'respiro entre blocos', .6, 1.6, .02]]],
-  ['começo', 'A primeira tela: o nome e a colagem.', [
+  ['começo', 'A primeira tela: o nome e a colagem. No computador, arraste as peças com o mouse: o lugar delas entra no copiar ajustes.', [
     ['hTit', 'tamanho do nome', .6, 1.25, .01], ['colN', 'quantas peças na colagem', 0, 12, 1], ['colEsc', 'tamanho das peças', .5, 1.6, .02], ['colRot', 'peças mais tortas', 0, 2.5, .05], ['colPar', 'peças voam ao rolar', 0, 2.5, .05]]],
   ['mesa', 'Quem senta, o que tem em cima e como a toalha é.', [
     ['comida', 'comida na mesa', 0, 2.2, .05], ['gente', 'gente em volta', 0, 1.7, .05], ['tamGente', 'tamanho da gente', .5, 1.4, .02], ['tamPrato', 'tamanho dos pratos', .6, 1.6, .02], ['bilhetes', 'bilhetes na mesa', 0, 6, 1],
@@ -72,11 +72,33 @@ function monta() {
   painel.innerHTML = `<header><span>ajustes</span><button type="button" id="px" aria-label="Fechar ajustes">×</button></header><div class="abas" role="tablist">${ABAS.map(([n], i) => `<button type="button" role="tab" data-aba="${i}" aria-selected="${i === aba}">${n}</button>`).join('')}</div><div class="corpo"></div><div class="bts"><button type="button" id="p-copia">copiar ajustes</button><button type="button" id="p-zera">voltar tudo ao padrão</button></div>`;
   corpo();
 }
+/* Copia e baixa o js/config.js inteiro: todos os valores de todas as abas e o centro de cada peça do topo. */
+function arquivo() {
+  const P = C.P, o = {}; for (const k of Object.keys(C.PADRAO)) o[k] = k === 'pecas' ? C.pecasAtuais() : P[k];
+  const json = JSON.stringify(o, null, 2).replace(/\[\s+([-\d.]+),\s+([-\d.]+)\s+\]/g, '[$1, $2]');
+  return `/* Ajustes fixos do site. Gerado pelo botão "copiar ajustes" em ${new Date().toLocaleDateString('pt-BR')}.
+
+   1. Abra o site, clique em "ajustes" e mexa até gostar. No computador, dá para arrastar as peças do topo.
+   2. Clique em "copiar ajustes". O navegador baixa um config.js novo e copia o mesmo texto.
+   3. No GitHub, suba o config.js baixado na pasta js/ (Add file, Upload files) ou cole o texto
+      no lugar de tudo o que está neste arquivo.
+   4. Salve (commit). Em um minuto o site publicado já abre desse jeito para todo mundo.
+
+   "pecas" é o centro de cada peça do topo, em % da largura e da altura da primeira tela,
+   arrumadas numa tela de ${innerWidth} x ${innerHeight}. As outras telas partem daí. */
+window.AJUSTES = ${json};
+
+/* Quando o site estiver pronto para mandar a recrutadores, troque true por false
+   para esconder o botão "ajustes". Você continua abrindo o painel pelo endereço
+   com ?ajustes no final, por exemplo: https://seu-usuario.github.io/portifa-cris/?ajustes */
+window.PAINEL = ${window.PAINEL === false ? 'false' : 'true'};
+`;
+}
 async function copia(el) {
-  const P = C.P, dif = {}; for (const k of Object.keys(P)) if (P[k] !== C.PADRAO[k]) dif[k] = P[k];
-  const txt = 'window.AJUSTES = ' + JSON.stringify(dif, null, 2) + ';';
-  try { await navigator.clipboard.writeText(txt); } catch (er) { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-  el.textContent = 'copiado, cole em js/config.js'; setTimeout(() => { el.textContent = 'copiar ajustes'; }, 2600);
+  const txt = arquivo(); C.salvaJa();
+  try { await navigator.clipboard.writeText(txt); } catch (er) { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })); a.download = 'config.js'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  el.textContent = 'baixado e copiado: suba em js/'; setTimeout(() => { el.textContent = 'copiar ajustes'; }, 3200);
 }
 painel.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -86,7 +108,7 @@ painel.addEventListener('click', (e) => {
   if (b.id === 'p-seed') return C.set('seed', 1 + Math.floor(Math.random() * 9999));
   if (b.id === 'p-copia') return copia(b);
   if (b.id === 'p-zera') { C.define({}); corpo(); return; }
-  if (b.id === 'p-aba') { const o = { ...C.P }; for (const [k] of ABAS[aba][2]) o[k] = C.BASE[k]; C.define(o); corpo(); return; }
+  if (b.id === 'p-aba') { const o = { ...C.P }; for (const [k] of ABAS[aba][2]) o[k] = C.BASE[k]; if (ABAS[aba][0] === 'começo') o.pecas = C.BASE.pecas; C.define(o); corpo(); return; }
   const fs = b.closest('.fsel');
   if (fs && b.parentElement === fs) { const ul = $('ul', fs), on = ul.hidden; ul.hidden = !on; b.setAttribute('aria-expanded', on); return; }
   const dono = b.closest('[data-k]');
