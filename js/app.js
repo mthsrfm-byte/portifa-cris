@@ -24,6 +24,7 @@ const PADRAO = {
   tTit: 1, tLin: 1, tDens: 1,
   pTit: 1, pNum: 1, pLarg: 1, pBraco: 1,
   cTit: 1, cCol: 1,
+  pecas: {},
 };
 const F_TIT = {
   'Gloock': { fator: 1, lh: .92 },
@@ -43,13 +44,28 @@ const COR = { cobalto: [35, 70, 180], gema: [244, 203, 53], tomate: [209, 44, 33
 const HEX = { cobalto: '#2346B4', gema: '#F4CB35', tomate: '#D12C21', creme: '#F6F2E7', tinta: '#282722', branco: '#FFFFFF' };
 const GEO = new Set(['comida', 'gente', 'tamGente', 'tamPrato', 'larg', 'curva', 'tremor', 'seed', 'bilhetes', 'pausa']);
 const SO_CANVAS = new Set(['sombra', 'zoom', 'zoomFoco', 'zoomCel', 'giro', 'mov', 'entrada', 'giroPrato', 'fundo', 'inclina', 'abreEsp', 'bracos', 'tamBraco', 'lapis', 'rabChao', 'chao1', 'chao2', 'chao3', 'chao4', 'cartRot', 'colPar']);
-const CHAVE = 'cris-v3';
+/* O que a pessoa mexeu no painel fica num cookie de um ano (e no localStorage, se o cookie falhar).
+   Guarda só o que difere do padrão do site: quando o config.js muda, o resto acompanha. */
+const CHAVE = 'cris-v4', ANO = 31536000;
 const BASE = { ...PADRAO, ...(window.AJUSTES || {}) };
 for (const k of Object.keys(BASE)) if (!(k in PADRAO)) delete BASE[k];
-let P = { ...BASE };
-try { Object.assign(P, JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) {}
+const igual = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+function lido() {
+  const m = document.cookie.match(new RegExp('(?:^|; )' + CHAVE + '=([^;]+)'));
+  try { if (m) return JSON.parse(decodeURIComponent(escape(atob(m[1])))); } catch (e) {}
+  try { return JSON.parse(localStorage.getItem(CHAVE) || '{}'); } catch (e) { return {}; }
+}
+let P = { ...BASE, ...lido() };
 for (const k of Object.keys(P)) if (!(k in PADRAO)) delete P[k];
-const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(P)); } catch (e) {} };
+if (!P.pecas || typeof P.pecas !== 'object') P.pecas = {};
+function salvaJa() {
+  const d = {}; for (const k of Object.keys(P)) if (!igual(P[k], BASE[k])) d[k] = P[k];
+  const j = JSON.stringify(d), vazio = j === '{}', dir = location.pathname.replace(/[^/]*$/, '') || '/';
+  try { if (vazio) localStorage.removeItem(CHAVE); else localStorage.setItem(CHAVE, j); } catch (e) {}
+  document.cookie = `${CHAVE}=${vazio ? '' : btoa(unescape(encodeURIComponent(j)))};max-age=${vazio ? 0 : ANO};path=${dir};samesite=lax`;
+}
+let salvaT = 0;
+const salva = () => { clearTimeout(salvaT); salvaT = setTimeout(salvaJa, 200); };
 
 /* ---------- imagens ---------- */
 const BMP = {};
@@ -259,8 +275,21 @@ function medidas() {
   dpr = Math.min(devicePixelRatio || 1, 2) * qual; const px = pw * ph * dpr * dpr; if (px > 6.5e6) dpr *= Math.sqrt(6.5e6 / px);
   cena.width = Math.round(pw * dpr); cena.height = Math.round(ph * dpr);
   const r = banq.getBoundingClientRect(); banqTop = r.top + scrollY; banqH = r.height;
-  medeSecoes(); posPilha(); rabiscos();
+  cabeTitulos(); medeSecoes(); posPilha(); rabiscos(); pinta();
+  // a travessa em foco vai para o meio do espaço que o cartão deixa livre
+  const c0 = cartoes[0]; desvio = c0 ? clamp((c0.offsetLeft + c0.offsetWidth) / (2 * vw), .06, .2) : .09;
 }
+let desvio = .09;
+// título nunca passa da borda: se a palavra mais longa não couber, a letra diminui só ali
+function cabeTitulos() {
+  for (const h of $$('.cartao h3, .passo h3, .traj h3, main > section h2.tit')) {
+    h.style.fontSize = ''; const sobra = h.clientWidth / h.scrollWidth;
+    if (sobra < 1) h.style.fontSize = (parseFloat(getComputedStyle(h).fontSize) * sobra * .97).toFixed(1) + 'px';
+  }
+}
+// cor do chão atrás da mesa (também aparece no rasgo do topo antes da mesa ser desenhada)
+let kcAtual = 0;
+function pinta() { const cor = corCap(kcAtual), corS = `rgb(${cor.join(',')})`; if (corS === ultCor) return; ultCor = corS; palco.style.backgroundColor = corS; palco.style.setProperty('--sobre', claro(cor) ? '#282722' : '#F6F2E7'); palco.style.setProperty('--chao', corS); }
 function sDe(p) {
   for (let i = 1; i < KF.length; i++) if (p <= KF[i][0] || i === KF.length - 1) { const a = KF[i - 1], b = KF[i], t = clamp((p - a[0]) / (b[0] - a[0])); return lerp(a[1], b[1], b[2] ? t * .3 + sm(t) * .7 : t); }
   return sF;
@@ -289,13 +318,12 @@ function desenha(agora) {
   const fmax = Math.max(foco[0], foco[1], foco[2], foco[3]), intro = sm(entra) * .5 + sm(p / .06) * .5;
   const ocupa = m ? .78 : clamp(lerp(.74, .5, (vw - 820) / 500), .5, .74);
   const z = vw * ocupa / P.larg * P.zoom * (m ? P.zoomCel : 1) * lerp(.76, 1, intro) * (1 + P.zoomFoco * fmax) * (1 - .1 * foco[4]);
-  let fx = .5; if (!m) { fx += .14 * (1 - sm(p / .07)); for (let k = 0; k < 4; k++) fx += (k % 2 ? -.09 : .09) * foco[k]; fx += .09 * foco[4]; }
+  let fx = .5; if (!m) { fx += .14 * (1 - sm(p / .07)); for (let k = 0; k < 4; k++) fx += (k % 2 ? -desvio : desvio) * foco[k]; fx += desvio * foco[4]; }
   const ax = offL + vw * fx, ay = offT + vh * (m ? .36 : .5);
   const tela = (x, y) => [ax + z * ((x - q.x) * cs - (y - q.y) * sn), ay + z * ((x - q.x) * sn + (y - q.y) * cs)];
 
   let kc = 0; for (let k = 1; k < 4; k++) if (camS >= secs[k].ini) kc = k;
-  const cor = corCap(kc), corS = `rgb(${cor.join(',')})`;
-  if (corS !== ultCor) { ultCor = corS; palco.style.backgroundColor = corS; palco.style.setProperty('--sobre', claro(cor) ? '#282722' : '#F6F2E7'); palco.style.setProperty('--chao', corS); }
+  kcAtual = kc; pinta();
   const tilt = Math.round((P.tilt + Math.abs(vel) * 3 * mov) * 20) / 20; if (tilt !== ultTilt) { ultTilt = tilt; plano.style.transform = tilt ? `rotateX(${tilt}deg)` : 'none'; }
 
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cena.width, cena.height); ctx.globalAlpha = 1;
@@ -335,7 +363,7 @@ function desenha(agora) {
       const fora = (1 - cubo(e)) * 200 * ent; x += it.nx * fora + (it.x - q.x) * .035 * P.fundo; y += it.ny * fora + (it.y - q.y) * .035 * P.fundo;
       if (!it.parado) {
         r += Math.sin(t * 1.25 + it.f) * .02 * mov + vel * .05 * it.g * mov;
-        if (P.inclina > 0) for (const tv of travs) { const f = foco[tv.k]; if (f < .02) continue; const dx = tv.x - it.x, dy = tv.y - it.y, d = Math.hypot(dx, dy) || 1; if (d > 1250) continue; const w = f * sm(1 - (d - 560) / 690) * P.inclina; x += dx / d * 70 * w; y += dy / d * 70 * w; r += clamp(volta(Math.atan2(dx, -dy) - it.r), -.7, .7) * .42 * w + Math.sin(t * 2.2 + it.f) * .02 * w * mov; }
+        if (P.inclina > 0) for (const tv of travs) { const f = foco[tv.k]; if (f < .02) continue; const dx = tv.x - it.x, dy = tv.y - it.y, d = Math.hypot(dx, dy) || 1; if (d > 1250) continue; const w = f * sm(1 - (d - 560) / 690) * P.inclina, passo = Math.min(70 * w, Math.max(0, d - tv.w * .5 - it.h * .32)); x += dx / d * passo; y += dy / d * passo; r += clamp(volta(Math.atan2(dx, -dy) - it.r), -.7, .7) * .42 * w + Math.sin(t * 2.2 + it.f) * .02 * w * mov; }
       }
     }
     ctx.globalAlpha = al;
@@ -370,29 +398,62 @@ function desenha(agora) {
 
 /* ---------- herói em colagem ---------- */
 const pilha = $('#pilha'), pcs = $$('.pc', pilha).sort((a, b) => a.dataset.o - b.dataset.o), t0 = performance.now() + 250;
+/* Cada peça guarda o centro em % do topo (x, y), a largura e o giro.
+   No desktop vale o que foi arrastado (P.pecas); no celular, data-m.
+   Depois de pôr no lugar, a peça é encaixada: não entra embaixo do menu, papel não passa do rasgo,
+   no máximo 12% dela sai pela lateral e nenhuma cobre o nome, a frase à mão ou o texto.
+   Se cobrir, anda o mínimo possível até ficar livre. Assim a composição do desktop serve de 820 a 2560 px. */
+const heroi = $('#heroi'), menuTopo = $('.nav');
 function posPilha() {
-  const m = mob();
+  const m = mob(), hw = heroi.clientWidth, hh = heroi.clientHeight, livre = (menuTopo ? menuTopo.offsetHeight : 64) + 6, H0 = heroi.getBoundingClientRect();
+  const caixa = (q) => [q.left - H0.left, q.top - H0.top, q.right - H0.left, q.bottom - H0.top];
+  const so = (n) => { const g = document.createRange(); g.selectNodeContents(n); return caixa(g.getBoundingClientRect()); };
+  // o que não pode ser coberto: o nome (só as letras), a frase à mão, o texto e os papéis com texto já postos
+  const nome = $$('.heroi h1 .l').map((e) => so(e.firstChild)), fixo = [so($('.heroi .nota')), caixa($('.heroi .txt').getBoundingClientRect())], postos = [];
   pcs.forEach((el, i) => {
     const v = m ? el.dataset.m : el.dataset.d, on = !!v && i < P.colN; el.hidden = !on; if (!on) return;
-    const [x, y, w, r] = v.split(',').map(Number);
-    el.style.left = x + '%'; el.style.top = y + '%'; el.style.width = m ? w * P.colEsc + 'vw' : `min(${w * P.colEsc}vw,${(w * P.colEsc * 1.78).toFixed(1)}svh)`; el._r = r * P.colRot; el._z = +el.dataset.z; el._x = x; el._i = i; el._dx = el._dx || 0; el._dy = el._dy || 0;
+    let [x, y, w, r] = v.split(',').map(Number); const sv = !m && P.pecas[el.dataset.o]; if (sv) [x, y] = sv;
+    el.style.width = m ? w * P.colEsc + 'vw' : `min(${w * P.colEsc}vw,${(w * P.colEsc * 1.78).toFixed(1)}svh)`;
+    const W = el.offsetWidth, H = el.offsetHeight, papel = i < 3, fx = W * .12, g = Math.abs(r * P.colRot) * Math.PI / 180;
+    const bw = (W * Math.cos(g) + H * Math.sin(g)) / 2 + 10, bh = (W * Math.sin(g) + H * Math.cos(g)) / 2 + 10;
+    const lim = ([a, b]) => [clamp(a, W / 2 - fx, hw - W / 2 + fx), clamp(b, livre + H / 2, hh - (papel ? P.rasgo + 14 + H / 2 : H * .25))];
+    const p0 = lim([x / 100 * hw, y / 100 * hh]), d0 = (c) => Math.hypot(c[0] - p0[0], c[1] - p0[1]);
+    // primeiro tenta desviar de tudo; se for preciso andar demais, aceita encostar nas letras do nome
+    const acha = (ob) => {
+      const bate = ([a, b]) => ob.filter(([l, t, rr, bb]) => a + bw > l && a - bw < rr && b + bh > t && b - bh < bb);
+      if (!bate(p0).length) return p0;
+      const sai = (c) => bate(c).flatMap(([l, t, rr, bb]) => [[rr + bw, c[1]], [l - bw, c[1]], [c[0], bb + bh], [c[0], t - bh]]).map(lim);
+      const c1 = sai(p0), cs = [...c1, ...c1.flatMap(sai)].filter((c) => !bate(c).length && d0(c) < Math.max(W, H) * .8);
+      return cs.length ? cs.reduce((a, c) => (d0(c) < d0(a) ? c : a)) : null;
+    };
+    const [cx, cy] = acha([...nome, ...fixo, ...postos]) || acha([...fixo, ...postos]) || p0;
+    el.style.left = cx.toFixed(1) + 'px'; el.style.top = cy.toFixed(1) + 'px';
+    if ($('.formu, .rasgo', el)) postos.push([cx - bw + 10, cy - bh + 10, cx + bw - 10, cy + bh - 10]);
+    el._r = r * P.colRot; el._z = +el.dataset.z; el._x = cx / hw * 100; el._i = i; el._dx = el._dx || 0; el._dy = el._dy || 0;
   });
 }
+const pecasAtuais = () => Object.fromEntries(pcs.map((el) => [el.dataset.o, P.pecas[el.dataset.o] || el.dataset.d.split(',').slice(0, 2).map(Number)]));
 function movePilha(agora) {
   const mov = calmo ? 0 : P.mov * P.colPar, sy = scrollY;
   for (const el of pcs) {
     if (el.hidden) continue;
     const e = calmo ? 1 : cubo((agora - t0 - el._i * 70) / 820), lado = el._x > 45 ? 1 : -1;
     const x = el._dx + lado * (1 - e) * vw * .6 + lado * sy * el._z * .08 * mov, y = el._dy - sy * el._z * .3 * mov + (1 - e) * vh * .2 * (el._i % 2 ? 1 : -1), r = el._r + (1 - e) * lado * 22 + sy * el._z * .011 * lado * mov + (el._pega ? 3 : 0);
-    el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg)`;
+    el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg)`;
   }
+}
+// no desktop, onde a peça foi solta vira a posição dela (entra no "copiar ajustes")
+function guardaPeca(el) {
+  if (mob() || (!el._dx && !el._dy)) return;
+  const hw = heroi.clientWidth, hh = heroi.clientHeight, x = parseFloat(el.style.left) + el._dx, y = parseFloat(el.style.top) + el._dy;
+  P.pecas = { ...P.pecas, [el.dataset.o]: [+(x / hw * 100).toFixed(1), +(y / hh * 100).toFixed(1)] }; el._dx = el._dy = 0; posPilha(); salva();
 }
 let topo = 20;
 for (const el of pcs) {
   el.addEventListener('pointerdown', (ev) => {
     if (ev.pointerType === 'touch' || ev.button) return;
     ev.preventDefault(); el.setPointerCapture(ev.pointerId); el._pega = 1; el.style.zIndex = ++topo; const x0 = ev.clientX - el._dx, y0 = ev.clientY - el._dy;
-    const mv = (e) => { el._dx = e.clientX - x0; el._dy = e.clientY - y0; }, fim = () => { el._pega = 0; el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', fim); el.removeEventListener('pointercancel', fim); };
+    const mv = (e) => { el._dx = e.clientX - x0; el._dy = e.clientY - y0; }, fim = () => { el._pega = 0; guardaPeca(el); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', fim); el.removeEventListener('pointercancel', fim); };
     el.addEventListener('pointermove', mv); el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', fim);
   });
 }
@@ -471,10 +532,11 @@ const reflui = () => { if (pend) return; pend = 1; requestAnimationFrame(() => {
 function aplica(k) {
   salva();
   if (GEO.has(k)) { refaz = 1; return; }
+  if (k.startsWith('chao')) { ultCor = ''; pinta(); }
   if (SO_CANVAS.has(k)) return;
   if (k === 'xadrez' || k === 'estampa') return estampa();
   if (k === 'lenis') { if (lenis) lenis.options.lerp = P.lenis; return; }
-  if (k === 'colN' || k === 'colEsc' || k === 'colRot') return posPilha();
+  if (k === 'colN' || k === 'colEsc' || k === 'colRot' || k === 'pecas') return posPilha();
   if (k === 'rasgo') rasga();
   tipo(); reflui();
 }
@@ -501,7 +563,7 @@ function laco(agora) {
 }
 let ultW = innerWidth;
 addEventListener('resize', () => { if (innerWidth === ultW && mob()) return; ultW = innerWidth; reflui(); });
-window.__cris = { PADRAO, BASE, F_TIT, F_TXT, F_MAO, HEX, desenha, set, tudo, get P() { return P; }, define(o) { P = { ...BASE, ...o }; for (const k of Object.keys(P)) if (!(k in PADRAO)) delete P[k]; tudo(); }, get lenis() { return lenis; } };
+window.__cris = { PADRAO, BASE, F_TIT, F_TXT, F_MAO, HEX, desenha, set, tudo, pecasAtuais, salvaJa, get P() { return P; }, define(o) { P = { ...BASE, ...o }; for (const k of Object.keys(P)) if (!(k in PADRAO)) delete P[k]; tudo(); }, get lenis() { return lenis; } };
 
 tipo(); rasga(); grao(); monta(); medidas();
 if (!calmo && window.Lenis) { lenis = new window.Lenis({ lerp: P.lenis, autoRaf: false, anchors: false }); }
